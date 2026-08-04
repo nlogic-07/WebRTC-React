@@ -18,7 +18,15 @@ const connectedSockets = [
   //username , socketId
 ];
 
-io.on("connection", (socket) => {});
+io.on("connection", (socket) => {
+  const userName = socket.handshake.auth.userName;
+  const password = socket.handshake.auth.password;
+
+  connectedSockets.push({
+    socketId: socket.id,
+    userName,
+  });
+});
 
 server.listen("9090", () => {
   console.log("Server listening to port 9090");

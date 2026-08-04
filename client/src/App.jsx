@@ -11,7 +11,7 @@ function App() {
   const [remoteStream, setRemoteStream] = useState(null);
   const [peerConnection, setPeerConnection] = useState(null);
   const [userName, setUserName] = useState("");
-  const [offerData, setOfferData] = useStatenull;
+  const [offerData, setOfferData] = useState(null);
 
   return (
     <BrowserRouter>
