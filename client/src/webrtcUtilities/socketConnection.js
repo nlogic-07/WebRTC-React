@@ -7,7 +7,7 @@ const socketConnection = (userName) => {
   if (socket && socket.connected) {
     return socket;
   }
-  socket = io.connect("https://localhost:9090", {
+  socket = io.connect("http://localhost:9090", {
     auth: {
       password: "x",
       userName,

@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import socketConnection from "../webrtcUtilities/socketConnection";
 import prepForCall from "../webrtcUtilities/prepForCall";
+import createPeerConnection from "../webrtcUtilities/createPeerConn";
+import { useNavigate } from "react-router-dom";
 
 const Home = ({
   callStatus,
@@ -20,6 +22,7 @@ const Home = ({
   const [typeOfCall, setTypeOfCall] = useState();
   const [availableCalls, setAvailableCalls] = useState([]);
 
+  const navigate = useNavigate();
   //4
   const initCall = async (typeOfCall) => {
     //seting localstream and gum
@@ -37,6 +40,30 @@ const Home = ({
       const socket = socketConnection(userName);
     }
   }, [joined]);
+
+  //5
+  //got media via gum , setup the peerConnection
+  useEffect(() => {
+    if (callStatus.haveMedia && !peerConnection) {
+      const { peerConnection, remoteStream } = createPeerConnection(
+        userName,
+        typeOfCall,
+      );
+
+      setRemoteStream(remoteStream);
+      setPeerConnection(peerConnection);
+    }
+  }, [callStatus.haveMedia]);
+
+  //6
+
+  //7
+  // now we have gum and pc setup
+  useEffect(() => {
+    if (remoteStream && peerConnection) {
+      navigate(`/${typeOfCall}?token=${Math.random()}`);
+    }
+  }, [remoteStream, peerConnection]);
 
   //1
   if (!joined) {
