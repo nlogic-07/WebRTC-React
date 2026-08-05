@@ -10,7 +10,7 @@ const prepForCall = (callStatus, updateCallStatus, setLocalStream) => {
       const copyCallStatus = { ...callStatus };
       copyCallStatus.haveMedia = true;
       copyCallStatus.videoEnabled = null;
-      copyCallStatus.audioEnables = false;
+      copyCallStatus.audioEnabled = false;
       updateCallStatus(copyCallStatus);
 
       setLocalStream(stream);
