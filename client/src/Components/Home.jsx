@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import socketConnection from "../webrtcUtilities/socketConnection";
+import prepForCall from "../webrtcUtilities/prepForCall";
+
 const Home = ({
   callStatus,
   updateCallStatus,
@@ -18,6 +20,15 @@ const Home = ({
   const [typeOfCall, setTypeOfCall] = useState();
   const [availableCalls, setAvailableCalls] = useState([]);
 
+  //4
+  const initCall = async (typeOfCall) => {
+    //seting localstream and gum
+
+    await prepForCall(callStatus, updateCallStatus, setLocalStream);
+    setTypeOfCall(typeOfCall);
+  };
+
+  //2
   useEffect(() => {
     if (joined) {
       const userName = prompt("Enter UserName");
@@ -27,25 +38,39 @@ const Home = ({
     }
   }, [joined]);
 
+  //1
   if (!joined) {
     return (
-      <div>
-        <button onClick={() => setJoined(true)}>Join</button>
+      <div className="container d-flex align-items-center justify-content-center min-vh-100">
+        <button
+          onClick={() => setJoined(true)}
+          className="btn btn-primary btn-lg"
+        >
+          Join
+        </button>
       </div>
     );
   }
 
+  //5
+  const call = async () => {
+    initCall("offer");
+  };
+
+  //3
   return (
-    <div>
-      <div>
+    <div className="container">
+      <div className="row">
         <h1>{userName}</h1>
 
-        <div>
+        <div className="col-6">
           <h2>Make a call</h2>
-          <button>Start Call</button>
+          <button onClick={call} className="btn btn-success btn-lg hang-up">
+            Start Call
+          </button>
         </div>
 
-        <div>
+        <div className="col-6">
           <h2>Available Calls</h2>
         </div>
       </div>
