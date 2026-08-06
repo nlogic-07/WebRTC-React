@@ -1,6 +1,9 @@
 import peerConfiguration from "./stunServers";
+import socketConnection from "./socketConnection";
 
 const createPeerConnection = (userName, typeOfCall) => {
+  const user = "xyz";
+  const socket = socketConnection(user);
   try {
     const peerConnection = new RTCPeerConnection(peerConfiguration);
     const remoteStream = new MediaStream();

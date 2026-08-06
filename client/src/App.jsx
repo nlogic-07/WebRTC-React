@@ -36,7 +36,23 @@ function App() {
             />
           }
         />
-        <Route exact path="/offer" element={<CallerVideo />} />
+        <Route
+          exact
+          path="/offer"
+          element={
+            <CallerVideo
+              callStatus={callStatus}
+              updateCallStatus={updateCallStatus}
+              localStream={localStream}
+              setLocalStream={setLocalStream}
+              remoteStream={remoteStream}
+              setRemoteStream={setRemoteStream}
+              peerConnection={peerConnection}
+              userName={userName}
+              setUserName={setUserName}
+            />
+          }
+        />
         <Route exact path="/answer" element={<AnswerVideo />} />
       </Routes>
     </BrowserRouter>
