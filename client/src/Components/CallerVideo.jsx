@@ -32,8 +32,8 @@ const CallerVideo = ({
   }, []);
 
   useEffect(() => {
-    const createOffer = (async) => () => {
-      const offer = peerConnection.createOffer();
+    const createOffer = async () => {
+      const offer = await peerConnection.createOffer();
       peerConnection.setLocalDescription(offer);
 
       const socket = socketConnection(userName);
@@ -43,8 +43,9 @@ const CallerVideo = ({
       setVideoMessage("Awaiting answer!!");
     };
     if (!offerCreated && callStatus.videoEnabled) {
+      createOffer();
     }
-  }, [callStatus.videoEmabled, offerCreated]);
+  }, [callStatus.videoEnabled, offerCreated]);
 
   return (
     <div>

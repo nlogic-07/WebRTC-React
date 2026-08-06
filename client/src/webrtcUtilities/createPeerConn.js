@@ -12,7 +12,7 @@ const createPeerConnection = (userName, typeOfCall) => {
       console.log("Found an ice candidate");
 
       if (e.candidate) {
-        socketConnection.emit("sendIceCandidateToSignalingServer", {
+        socket.emit("sendIceCandidateToSignalingServer", {
           iceCandidate: e.candidate,
           iceUserName: userName,
           didIoffer: typeOfCall === "offer",
