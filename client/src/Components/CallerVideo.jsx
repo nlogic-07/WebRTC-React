@@ -25,8 +25,8 @@ const CallerVideo = ({
     if (!localStream) {
       navigate("/");
     } else {
-      remoteFeedEl.current.srcObj = remoteStream;
-      localFeedEl.current.srcObj = localStream;
+      remoteFeedEl.current.srcObject = remoteStream;
+      localFeedEl.current.srcObject = localStream;
     }
   }, []);
 

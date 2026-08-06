@@ -6,7 +6,7 @@ const prepForCall = (callStatus, updateCallStatus, setLocalStream) => {
     };
 
     try {
-      const stream = navigator.mediaDevices.getUserMedia(constraints);
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
       const copyCallStatus = { ...callStatus };
       copyCallStatus.haveMedia = true;
       copyCallStatus.videoEnabled = null;

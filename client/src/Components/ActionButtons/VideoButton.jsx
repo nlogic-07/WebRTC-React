@@ -2,6 +2,7 @@ import React from "react";
 
 const VideoButton = ({
   localStream,
+  localFeedEl,
   peerConnection,
   callStatus,
   updateCallStatus,
@@ -30,7 +31,11 @@ const VideoButton = ({
       });
     } else if (callStatus.videoEnabled === null) {
       //video is null
-      localStream.getVideoTracks().forEach((track) => {
+      console.log("Init video!");
+      copyCallStatus.videoEnabled = true;
+      updateCallStatus(copyCallStatus);
+      console.log(localStream);
+      localStream.getTracks().forEach((track) => {
         peerConnection.addTrack(track, localStream);
       });
     }
