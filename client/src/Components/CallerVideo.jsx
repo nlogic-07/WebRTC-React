@@ -3,6 +3,7 @@ import "./VideoPage.css";
 import { useNavigate } from "react-router-dom";
 import VideoMessageBox from "./VideoMessageBox";
 import ActionButtons from "./ActionButtons/ActionButtons";
+import socketConnection from "../webrtcUtilities/socketConnection";
 
 const CallerVideo = ({
   callStatus,
@@ -29,6 +30,21 @@ const CallerVideo = ({
       localFeedEl.current.srcObject = localStream;
     }
   }, []);
+
+  useEffect(() => {
+    const createOffer = (async) => () => {
+      const offer = peerConnection.createOffer();
+      peerConnection.setLocalDescription(offer);
+
+      const socket = socketConnection(userName);
+      socket.emit("newOffer", offer);
+
+      setOfferCreated(true);
+      setVideoMessage("Awaiting answer!!");
+    };
+    if (!offerCreated && callStatus.videoEnabled) {
+    }
+  }, [callStatus.videoEmabled, offerCreated]);
 
   return (
     <div>
