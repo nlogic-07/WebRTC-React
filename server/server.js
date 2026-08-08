@@ -24,6 +24,15 @@ const connectedSockets = [
   //username , socketId
 ];
 
+const offers = [
+  //offer
+  //offererUserName
+  //offererIceCandidate
+  //answer
+  //answererUserName
+  //answererIceCandidate
+];
+
 io.on("connection", (socket) => {
   const userName = socket.handshake.auth.userName;
   const password = socket.handshake.auth.password;
@@ -32,6 +41,25 @@ io.on("connection", (socket) => {
     socketId: socket.id,
     userName,
   });
+});
+
+if (offers.length) {
+  socket.emit("availableOffers", offers);
+}
+
+socket.on("newOffer", (newOffer) => {
+  offers.push({
+    offer: newOffer,
+    offererUserName: userName,
+    offererIceCandidate: [],
+    answer: null,
+    answererUserName: null,
+    answererIceCandidate: [],
+  });
+
+  //sending this offer to all other except caller
+
+  (socket.broadcast, emit("newOfferAwaiting", offers.slice(-1)));
 });
 
 server.listen("9090", () => {
