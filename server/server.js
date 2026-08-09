@@ -27,10 +27,10 @@ const connectedSockets = [
 const offers = [
   //offer
   //offererUserName
-  //offererIceCandidate
+  //offererIceCandidate []
   //answer
   //answererUserName
-  //answererIceCandidate
+  //answererIceCandidate []
 ];
 
 io.on("connection", (socket) => {
@@ -41,25 +41,94 @@ io.on("connection", (socket) => {
     socketId: socket.id,
     userName,
   });
-});
 
-if (offers.length) {
-  socket.emit("availableOffers", offers);
-}
+  if (offers.length) {
+    socket.emit("availableOffers", offers);
+  }
 
-socket.on("newOffer", (newOffer) => {
-  offers.push({
-    offer: newOffer,
-    offererUserName: userName,
-    offererIceCandidate: [],
-    answer: null,
-    answererUserName: null,
-    answererIceCandidate: [],
+  socket.on("newOffer", (newOffer) => {
+    offers.push({
+      offer: newOffer,
+      offererUserName: userName,
+      offererIceCandidate: [],
+      answer: null,
+      answererUserName: null,
+      answererIceCandidate: [],
+    });
+
+    //sending this offer to all other except caller
+
+    socket.broadcast.emit("newOfferAwaiting", offers.slice(-1));
   });
 
-  //sending this offer to all other except caller
+  socket.on("newAnswer", (offerObj, ackFunction) => {
+    console.log("Requested Offer :", offerObj.offererUserName);
 
-  (socket.broadcast, emit("newOfferAwaiting", offers.slice(-1)));
+    const socketToAnswer = connectedSockets.find(
+      (s) => s.userName === offerObj.offererUserName,
+    );
+    const socketIdToAnswer = socketToAnswer.id;
+
+    if (!socketToAnswer) {
+      console.log("Socket not found ");
+      return;
+    }
+
+    const offerToUpdate = offers.find(
+      (o) => o.offererUserName === offerObj.offererUserName,
+    );
+    if (!offerToUpdate) {
+      console.log("No offer To update");
+    }
+
+    ackFunction(offerToUpdate.offererIceCandidate);
+
+    offerToUpdate.answer = offerObj.answer;
+    offerToUpdate.answererUserName = offerObj.answererUserName;
+
+    socket.to(socketIdToAnswer).emit("answerResponse", offerToUpdate);
+  });
+
+  socket.on("sendIceCandidateToSignalingServer", (iceCandidateObject) => {
+    const { didIoffer, iceCandidate, iceUserName } = iceCandidateObject;
+
+    if (didIOffer) {
+      //this iceC is coming from offerer  sending this to answerer
+      const offerInOffers = offers.find(
+        (o) => o.offererUserName === iceUserName,
+      );
+
+      if (offerInOffers) {
+        offerInOffers.offererIceCandidate.push(iceCandidate);
+
+        if (offerInOffers.answererUserName) {
+          const socketToSend = connectedSockets.find(
+            (s) => s.userName === offerInOffers.answererUserName,
+          );
+          socket
+            .to(socketToSend.id)
+            .emit("receivedIceCandidateFromServer", iceCandidate);
+        } else {
+          console.log("Ice candidate received but could not find the answerer");
+        }
+      }
+    } else {
+      //this ice is coming from answerer sending to offeres
+      const offerInOffers = offers.find(
+        (o) => o.answererUserName === iceUserName,
+      );
+      const socketToSendTo = connectedSockets.find(
+        (s) => s.userName === offerInOffers.offererUserName,
+      );
+      if (socketToSendTo) {
+        socket
+          .to(socketToSendTo.socketId)
+          .emit("receivedIceCandidateFromServer", iceCandidate);
+      } else {
+        console.log("Ice Candidate recieved but could not find offerer");
+      }
+    }
+  });
 });
 
 server.listen("9090", () => {
