@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import socketConnection from "../webrtcUtilities/socketConnection";
 import prepForCall from "../webrtcUtilities/prepForCall";
 import createPeerConnection from "../webrtcUtilities/createPeerConn";
+import clientSocketListener from "../webrtcUtilities/clientSocketListener";
 import { useNavigate } from "react-router-dom";
 
 const Home = ({
@@ -61,6 +62,20 @@ const Home = ({
     }
   }, [callStatus.haveMedia]);
 
+  //Last
+  useEffect(() => {
+    if (typeOfCall && peerConnection) {
+      const socket = socketConnection(userName);
+      clientSocketListener(
+        socket,
+        typeOfCall,
+        callStatus,
+        updateCallStatus,
+        peerConnection,
+      );
+    }
+  }, [typeOfCall, peerConnection]);
+
   //7
   // now we have gum and pc setup
   useEffect(() => {
@@ -116,7 +131,7 @@ const Home = ({
                   answer(callData);
                 }}
               >
-                Answer call from {callData.offererName}
+                Answer call from {callData.offererUserName}
               </button>
             </div>
           ))}

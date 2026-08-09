@@ -38,13 +38,13 @@ const AnswerVideo = ({
       console.log("Creating answer");
 
       const answer = await peerConnection.createAnswer();
-      peerConnection.setLocalDescription(answer);
+      await peerConnection.setLocalDescription(answer);
 
       const copyOfferData = { ...offerData };
       copyOfferData.answer = answer;
       copyOfferData.answererUserName = userName;
       const socket = socketConnection(userName);
-      const offererIceCandidates = socket.emitWithAck(
+      const offererIceCandidates = await socket.emitWithAck(
         "newAnswer",
         copyOfferData,
       );

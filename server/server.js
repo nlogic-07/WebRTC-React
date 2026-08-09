@@ -67,12 +67,12 @@ io.on("connection", (socket) => {
     const socketToAnswer = connectedSockets.find(
       (s) => s.userName === offerObj.offererUserName,
     );
-    const socketIdToAnswer = socketToAnswer.id;
 
     if (!socketToAnswer) {
       console.log("Socket not found ");
       return;
     }
+    const socketIdToAnswer = socketToAnswer.id;
 
     const offerToUpdate = offers.find(
       (o) => o.offererUserName === offerObj.offererUserName,
@@ -90,7 +90,7 @@ io.on("connection", (socket) => {
   });
 
   socket.on("sendIceCandidateToSignalingServer", (iceCandidateObject) => {
-    const { didIoffer, iceCandidate, iceUserName } = iceCandidateObject;
+    const { didIOffer, iceCandidate, iceUserName } = iceCandidateObject;
 
     if (didIOffer) {
       //this iceC is coming from offerer  sending this to answerer
@@ -117,6 +117,13 @@ io.on("connection", (socket) => {
       const offerInOffers = offers.find(
         (o) => o.answererUserName === iceUserName,
       );
+
+      if (!offerInOffers) {
+        console.log(
+          "Ice candidate received but no matching offer found for this answerer yet",
+        );
+        return;
+      }
       const socketToSendTo = connectedSockets.find(
         (s) => s.userName === offerInOffers.offererUserName,
       );

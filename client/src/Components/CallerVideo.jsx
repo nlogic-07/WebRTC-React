@@ -34,7 +34,7 @@ const CallerVideo = ({
   useEffect(() => {
     const createOffer = async () => {
       const offer = await peerConnection.createOffer();
-      peerConnection.setLocalDescription(offer);
+      await peerConnection.setLocalDescription(offer);
 
       const socket = socketConnection(userName);
       socket.emit("newOffer", offer);
@@ -46,6 +46,16 @@ const CallerVideo = ({
       createOffer();
     }
   }, [callStatus.videoEnabled, offerCreated]);
+
+  useEffect(() => {
+    const addAnswerAsync = async () => {
+      await peerConnection.setRemoteDescription(callStatus.answer);
+      console.log("Answer added!!");
+    };
+    if (callStatus.answer) {
+      addAnswerAsync();
+    }
+  }, [callStatus]);
 
   return (
     <div>
