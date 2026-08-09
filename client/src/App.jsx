@@ -4,6 +4,7 @@ import "./App.css";
 import Home from "./Components/Home";
 import CallerVideo from "./Components/CallerVideo";
 import AnswerVideo from "./Components/AnswerVideo";
+import { use } from "react";
 
 function App() {
   const [callStatus, updateCallStatus] = useState({});
@@ -53,7 +54,23 @@ function App() {
             />
           }
         />
-        <Route exact path="/answer" element={<AnswerVideo />} />
+        <Route
+          exact
+          path="/answer"
+          element={
+            <AnswerVideo
+              callStatus={callStatus}
+              updateCallStatus={updateCallStatus}
+              localStream={localStream}
+              setLocalStream={setLocalStream}
+              remoteStream={remoteStream}
+              setRemoteStream={setLocalStream}
+              peerConnection={peerConnection}
+              userName={userName}
+              offerData={offerData}
+            />
+          }
+        />
       </Routes>
     </BrowserRouter>
   );

@@ -36,8 +36,14 @@ const Home = ({
     if (joined) {
       const userName = prompt("Enter UserName");
       setUserName(userName);
-
+      //6
+      const setCalls = (data) => {
+        console.log(data);
+        setAvailableCalls(data);
+      };
       const socket = socketConnection(userName);
+      socket.on("availableOffers", setCalls);
+      socket.on("newOfferAwaiting", setCalls);
     }
   }, [joined]);
 
@@ -54,8 +60,6 @@ const Home = ({
       setPeerConnection(peerConnection);
     }
   }, [callStatus.haveMedia]);
-
-  //6
 
   //7
   // now we have gum and pc setup
@@ -84,6 +88,11 @@ const Home = ({
     initCall("offer");
   };
 
+  const answer = (callData) => {
+    initCall("answer");
+    setOfferData(callData);
+  };
+
   //3
   return (
     <div className="container">
@@ -99,6 +108,18 @@ const Home = ({
 
         <div className="col-6">
           <h2>Available Calls</h2>
+          {availableCalls.map((callData, i) => (
+            <div className="col mb-2" key={i}>
+              <button
+                className="btn btn-lg btn-warning hang-up"
+                onClick={() => {
+                  answer(callData);
+                }}
+              >
+                Answer call from {callData.offererName}
+              </button>
+            </div>
+          ))}
         </div>
       </div>
     </div>
